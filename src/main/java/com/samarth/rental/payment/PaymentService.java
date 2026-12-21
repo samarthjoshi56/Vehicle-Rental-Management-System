@@ -22,10 +22,10 @@ public class PaymentService {
  public PaymentDtos.CheckoutResponse createCheckout(String email,Long bookingId){
   Booking booking=bookings.findById(bookingId).orElseThrow(()->ApiException.notFound("Booking not found"));
   assertOwner(booking,email);
-  if(booking.getStatus()!=BookingStatus.CONFIRMED)throw ApiException.conflict("Only confirmed bookings can be paid");
   Payment payment=payments.findByBookingId(bookingId).orElse(null);
   if(payment!=null&&payment.getStatus()==PaymentStatus.PAID)
    return new PaymentDtos.CheckoutResponse(gateway.getKeyId(),payment.getProviderOrderId(),payment.getAmount().movePointRight(2).longValueExact(),payment.getCurrency(),booking.getBookingReference(),true);
+  if(booking.getStatus()!=BookingStatus.CONFIRMED)throw ApiException.conflict("Only confirmed bookings can be paid");
   String orderId;
   if(payment!=null&&payment.getStatus()==PaymentStatus.PENDING)orderId=payment.getProviderOrderId();
   else orderId=gateway.createOrder(booking.getTotalAmount(),booking.getBookingReference());
