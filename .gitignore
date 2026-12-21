@@ -5,3 +5,7 @@ target/
 .env
 .DS_Store
 *.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
