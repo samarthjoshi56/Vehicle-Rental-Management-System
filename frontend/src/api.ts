@@ -31,6 +31,7 @@ export const api = {
   completeBooking:(id:number)=>request<Booking>("/bookings/"+id+"/complete",{method:"PATCH"}),
   checkout:(bookingId:number)=>request<Checkout>("/payments/bookings/"+bookingId+"/checkout",{method:"POST"}),
   verifyPayment:(body:{bookingId:number;razorpayOrderId:string;razorpayPaymentId:string;razorpaySignature:string})=>request("/payments/verify",{method:"POST",body:JSON.stringify(body)}),
+  paymentStatus:(bookingId:number)=>request<{status:string}>("/payments/bookings/"+bookingId),
   invoice:async(bookingId:number)=>{const headers=new Headers();const token=getToken();if(token)headers.set("Authorization","Bearer "+token);const response=await fetch(API_URL+"/payments/bookings/"+bookingId+"/invoice",{headers});if(!response.ok)throw new Error("Invoice is not available yet.");return response.blob();},
   createBooking:(body:{vehicleId:number;startDate:string;endDate:string})=>request<Booking>("/bookings",{method:"POST",body:JSON.stringify(body)}),
   cancelBooking:(id:number)=>request<Booking>("/bookings/"+id+"/cancel",{method:"PATCH"})
