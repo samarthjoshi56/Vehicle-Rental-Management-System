@@ -28,6 +28,12 @@ public class BookingService {
  }
  @Transactional(readOnly=true)public List<BookingDtos.BookingResponse> mine(String email){User u=users.findByEmail(email).orElseThrow(()->ApiException.notFound("User not found"));return bookings.findByUserIdOrderByCreatedAtDesc(u.getId()).stream().map(BookingDtos.BookingResponse::from).toList();}
  @Transactional(readOnly=true)public List<BookingDtos.BookingResponse> all(){return bookings.findAllByOrderByCreatedAtDesc().stream().map(BookingDtos.BookingResponse::from).toList();}
+ @Transactional public BookingDtos.BookingResponse complete(Long id){
+  Booking b=bookings.findById(id).orElseThrow(()->ApiException.notFound("Booking not found"));
+  if(b.getStatus()!=BookingStatus.CONFIRMED)throw ApiException.conflict("Only confirmed bookings can be completed");
+  if(b.getEndDate().isAfter(LocalDate.now()))throw ApiException.conflict("A booking cannot be completed before its return date");
+  b.setStatus(BookingStatus.COMPLETED);return BookingDtos.BookingResponse.from(b);
+ }
  @Transactional public BookingDtos.BookingResponse cancel(String email,Long id,boolean admin){
   Booking b=bookings.findById(id).orElseThrow(()->ApiException.notFound("Booking not found"));
   if(!admin&&!b.getUser().getEmail().equals(email))throw new org.springframework.security.access.AccessDeniedException("You cannot cancel another customer's booking");
