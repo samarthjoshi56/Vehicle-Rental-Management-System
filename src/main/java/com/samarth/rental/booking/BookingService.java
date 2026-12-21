@@ -2,6 +2,8 @@ package com.samarth.rental.booking;
 
 import com.samarth.rental.common.ApiException;
 import com.samarth.rental.user.*;
+import com.samarth.rental.payment.PaymentRepository;
+import com.samarth.rental.payment.PaymentStatus;
 import com.samarth.rental.vehicle.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,8 +14,8 @@ import java.util.UUID;
 
 @Service
 public class BookingService {
- private final BookingRepository bookings;private final UserRepository users;
- public BookingService(BookingRepository bookings,UserRepository users){this.bookings=bookings;this.users=users;}
+ private final BookingRepository bookings;private final UserRepository users;private final PaymentRepository payments;
+ public BookingService(BookingRepository bookings,UserRepository users,PaymentRepository payments){this.bookings=bookings;this.users=users;this.payments=payments;}
  @Transactional public BookingDtos.BookingResponse create(String email,BookingDtos.CreateBookingRequest r){
   if(!r.endDate().isAfter(r.startDate()))throw ApiException.badRequest("End date must be after start date");
   if(r.startDate().isBefore(LocalDate.now()))throw ApiException.badRequest("Start date cannot be in the past");
@@ -31,6 +33,7 @@ public class BookingService {
  @Transactional public BookingDtos.BookingResponse complete(Long id){
   Booking b=bookings.findById(id).orElseThrow(()->ApiException.notFound("Booking not found"));
   if(b.getStatus()!=BookingStatus.CONFIRMED)throw ApiException.conflict("Only confirmed bookings can be completed");
+  if(!payments.existsByBookingIdAndStatus(id,PaymentStatus.PAID))throw ApiException.conflict("A booking must be paid before it can be completed");
   if(b.getEndDate().isAfter(LocalDate.now()))throw ApiException.conflict("A booking cannot be completed before its return date");
   b.setStatus(BookingStatus.COMPLETED);return BookingDtos.BookingResponse.from(b);
  }
@@ -38,6 +41,7 @@ public class BookingService {
   Booking b=bookings.findById(id).orElseThrow(()->ApiException.notFound("Booking not found"));
   if(!admin&&!b.getUser().getEmail().equals(email))throw new org.springframework.security.access.AccessDeniedException("You cannot cancel another customer's booking");
   if(b.getStatus()!=BookingStatus.CONFIRMED)throw ApiException.conflict("Only confirmed bookings can be cancelled");
+  if(payments.existsByBookingIdAndStatus(id,PaymentStatus.PAID))throw ApiException.conflict("A paid booking cannot be cancelled until a refund workflow is available");
   if(!b.getStartDate().isAfter(LocalDate.now()))throw ApiException.conflict("A booking that has started cannot be cancelled online");
   b.setStatus(BookingStatus.CANCELLED);return BookingDtos.BookingResponse.from(b);
  }
