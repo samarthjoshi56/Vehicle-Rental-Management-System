@@ -52,6 +52,10 @@ Open:
 
 The database migration inserts four sample vehicles.
 
+## Tests
+
+Run `mvn --batch-mode verify` to execute unit tests and MySQL integration tests. The integration tests use Testcontainers, so Docker must be available.
+
 ## Run without Docker
 
 Start MySQL 8.4 and create a database named `vehicle_rental`.
