@@ -19,6 +19,7 @@ import static org.mockito.Mockito.*;
 class BookingServiceTest {
  @Mock BookingRepository bookings;
  @Mock UserRepository users;
+ @Mock com.samarth.rental.payment.PaymentRepository payments;
  @InjectMocks BookingService service;
  User customer;
  Vehicle vehicle;
