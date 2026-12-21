@@ -1,6 +1,7 @@
 package com.samarth.rental.booking;
 
 import com.samarth.rental.user.User;
+import com.samarth.rental.user.Role;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
