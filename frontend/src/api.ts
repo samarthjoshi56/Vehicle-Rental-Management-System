@@ -22,6 +22,7 @@ export const api = {
   register:(body:{fullName:string;email:string;password:string})=>request<Session>("/auth/register",{method:"POST",body:JSON.stringify(body)}),
   login:(body:{email:string;password:string})=>request<Session>("/auth/login",{method:"POST",body:JSON.stringify(body)}),
   vehicles:()=>request<{content:Vehicle[]}>("/vehicles?size=100"),
+  adminVehicles:()=>request<Vehicle[]>("/vehicles/admin"),
   createVehicle:(body:Record<string,unknown>)=>request<Vehicle>("/vehicles",{method:"POST",body:JSON.stringify(body)}),
   setVehicleStatus:(id:number,status:string)=>request("/vehicles/"+id+"/status?status="+status,{method:"PATCH"}),
   bookings:()=>request<Booking[]>("/bookings/me"),
