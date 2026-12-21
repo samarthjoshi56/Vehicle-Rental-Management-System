@@ -1,0 +1,37 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: vehicle-rental-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-vehicle_rental}
+      MYSQL_USER: ${MYSQL_USER:-rental_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_root_me}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-change_root_me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  api:
+    build: .
+    container_name: vehicle-rental-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-vehicle_rental}?serverTimezone=UTC
+      DB_USERNAME: ${MYSQL_USER:-rental_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-change_me}
+      JWT_SECRET: ${JWT_SECRET:-VGhpc0lzQURldmVsb3BtZW50U2VjcmV0S2V5Rm9ySldUMzI=}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+volumes:
+  mysql_data:
