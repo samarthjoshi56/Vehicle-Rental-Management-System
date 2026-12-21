@@ -22,6 +22,7 @@ public class VehicleService {
   if(maxDailyRate!=null)spec=spec.and((r,q,c)->c.lessThanOrEqualTo(r.get("dailyRate"),maxDailyRate));
   return vehicles.findAll(spec,PageRequest.of(page,size,Sort.by("dailyRate").ascending())).map(VehicleDtos.VehicleResponse::from);
  }
+ public java.util.List<VehicleDtos.VehicleResponse> allForAdmin(){return vehicles.findAll(Sort.by("createdAt").descending()).stream().map(VehicleDtos.VehicleResponse::from).toList();}
  public VehicleDtos.VehicleResponse get(Long id){return VehicleDtos.VehicleResponse.from(vehicles.findById(id).filter(v->v.getStatus()==VehicleStatus.ACTIVE).orElseThrow(()->ApiException.notFound("Vehicle not found")));}
  @Transactional public VehicleDtos.VehicleResponse create(VehicleDtos.VehicleRequest r){
   String reg=r.registrationNumber().trim().toUpperCase();
