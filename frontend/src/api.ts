@@ -26,6 +26,8 @@ export const api = {
   createVehicle:(body:Record<string,unknown>)=>request<Vehicle>("/vehicles",{method:"POST",body:JSON.stringify(body)}),
   setVehicleStatus:(id:number,status:string)=>request("/vehicles/"+id+"/status?status="+status,{method:"PATCH"}),
   bookings:()=>request<Booking[]>("/bookings/me"),
+  adminBookings:()=>request<Booking[]>("/bookings"),
+  completeBooking:(id:number)=>request<Booking>("/bookings/"+id+"/complete",{method:"PATCH"}),
   createBooking:(body:{vehicleId:number;startDate:string;endDate:string})=>request<Booking>("/bookings",{method:"POST",body:JSON.stringify(body)}),
   cancelBooking:(id:number)=>request<Booking>("/bookings/"+id+"/cancel",{method:"PATCH"})
 };
