@@ -22,9 +22,9 @@ function App(){
   const [password,setPassword]=useState("");
   const [vehicleForm,setVehicleForm]=useState({make:"",model:"",manufacturingYear:new Date().getFullYear(),registrationNumber:"",category:"CAR",transmission:"MANUAL",fuelType:"PETROL",seats:5,dailyRate:1000,imageUrl:""});
 
-  async function loadVehicles(){try{const data=await api.vehicles();setVehicles(data.content||[]);}catch(e){setError((e as Error).message);}}
+  async function loadVehicles(){try{if(session?.role==="ADMIN"){setVehicles(await api.adminVehicles());}else{const data=await api.vehicles();setVehicles(data.content||[]);}}catch(e){setError((e as Error).message);}}
   async function loadBookings(){if(!session)return;try{setBookings(await api.bookings());}catch(e){setError((e as Error).message);}}
-  useEffect(()=>{void loadVehicles();},[]);
+  useEffect(()=>{void loadVehicles();},[session]);
   useEffect(()=>{if(session){void loadBookings();}else setBookings([]);},[session]);
   const categories=useMemo(()=>["ALL",...new Set(vehicles.map(v=>v.category))],[vehicles]);
   const filtered=vehicles.filter(v=>(category==="ALL"||v.category===category)&&(v.make+" "+v.model+" "+v.category).toLowerCase().includes(search.toLowerCase()));
