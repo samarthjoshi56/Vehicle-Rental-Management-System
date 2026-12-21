@@ -17,5 +17,6 @@ public class BookingController {
  public BookingDtos.BookingResponse create(@AuthenticationPrincipal User user,@Valid @RequestBody BookingDtos.CreateBookingRequest r){return service.create(user.getEmail(),r);}
  @GetMapping("/me")public List<BookingDtos.BookingResponse> mine(@AuthenticationPrincipal User user){return service.mine(user.getEmail());}
  @GetMapping @PreAuthorize("hasRole('ADMIN')")public List<BookingDtos.BookingResponse> all(){return service.all();}
+ @PatchMapping("/{id}/complete") @PreAuthorize("hasRole('ADMIN')") public BookingDtos.BookingResponse complete(@PathVariable Long id){return service.complete(id);}
  @PatchMapping("/{id}/cancel")public BookingDtos.BookingResponse cancel(@AuthenticationPrincipal User user,@PathVariable Long id){return service.cancel(user.getEmail(),id,user.getRole()==Role.ADMIN);}
 }
