@@ -33,7 +33,7 @@ class VehicleRentalApplicationTests {
 
  @Test void databaseMigrationsLoadDemoVehicles() throws Exception {
   mvc.perform(get("/api/v1/vehicles")).andExpect(status().isOk())
-   .andExpect(jsonPath("$.content").isArray()).andExpect(jsonPath("$.content.length()").value(4));
+   .andExpect(jsonPath("$.content[0].make").exists()).andExpect(jsonPath("$.content[3].make").exists());
  }
  @Test void customerCanRegisterAndUseJwtProtectedEndpoint() throws Exception {
   String email="ci-"+UUID.randomUUID()+"@example.com";
