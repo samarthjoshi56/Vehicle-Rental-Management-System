@@ -14,6 +14,7 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import java.util.UUID;
+import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -45,4 +46,26 @@ class VehicleRentalApplicationTests {
   mvc.perform(get("/api/v1/users/me").header("Authorization","Bearer "+token))
    .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email));
  }
+ @Test void customerCanCreateViewAndCancelBookingWithoutDoubleBooking() throws Exception {
+  String email="booking-"+UUID.randomUUID()+"@example.com";
+  MvcResult registration=mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
+   .content("{\"fullName\":\"Booking Customer\",\"email\":\""+email+"\",\"password\":\"SafePassword123!\"}"))
+   .andExpect(status().isCreated()).andReturn();
+  String token=objectMapper.readTree(registration.getResponse().getContentAsString()).get("token").asText();
+  long vehicleId=objectMapper.readTree(mvc.perform(get("/api/v1/vehicles")).andReturn().getResponse().getContentAsString())
+   .get("content").get(0).get("id").asLong();
+  LocalDate start=LocalDate.now().plusDays(10),end=start.plusDays(2);
+  String bookingJson="{\"vehicleId\":"+vehicleId+",\"startDate\":\""+start+"\",\"endDate\":\""+end+"\"}";
+  MvcResult created=mvc.perform(post("/api/v1/bookings").header("Authorization","Bearer "+token)
+   .contentType(MediaType.APPLICATION_JSON).content(bookingJson)).andExpect(status().isCreated()).andReturn();
+  long bookingId=objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+  String overlappingJson="{\"vehicleId\":"+vehicleId+",\"startDate\":\""+start.plusDays(1)+"\",\"endDate\":\""+end.plusDays(1)+"\"}";
+  mvc.perform(post("/api/v1/bookings").header("Authorization","Bearer "+token)
+   .contentType(MediaType.APPLICATION_JSON).content(overlappingJson)).andExpect(status().isConflict());
+  mvc.perform(get("/api/v1/bookings/me").header("Authorization","Bearer "+token))
+   .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(bookingId));
+  mvc.perform(patch("/api/v1/bookings/"+bookingId+"/cancel").header("Authorization","Bearer "+token))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+ }
+
 }
