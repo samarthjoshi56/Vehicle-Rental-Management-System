@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/v1/payments")
@@ -18,7 +19,7 @@ public class PaymentController {
  public PaymentDtos.PaymentResponse verify(@AuthenticationPrincipal User user,@Valid @RequestBody PaymentDtos.VerifyRequest request){return service.verify(user.getEmail(),request);}
  @GetMapping("/bookings/{bookingId}")
  public PaymentDtos.PaymentResponse status(@AuthenticationPrincipal User user,@PathVariable Long bookingId){return service.status(user.getEmail(),bookingId);}
- @GetMapping("/bookings/{bookingId}/invoice")
+ @GetMapping("/bookings/{bookingId}/invoice") @Transactional(readOnly=true)
  public ResponseEntity<byte[]> invoice(@AuthenticationPrincipal User user,@PathVariable Long bookingId){
   Payment payment=service.getPaidPayment(user.getEmail(),bookingId);
   byte[] pdf=invoices.create(payment.getBooking(),payment);
