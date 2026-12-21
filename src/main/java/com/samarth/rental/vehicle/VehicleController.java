@@ -16,6 +16,7 @@ public class VehicleController {
  @GetMapping public Page<VehicleDtos.VehicleResponse> search(@RequestParam(required=false)String category,@RequestParam(required=false)String transmission,
   @RequestParam(required=false)String fuelType,@RequestParam(required=false)Integer seats,@RequestParam(required=false)BigDecimal maxDailyRate,
   @RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="20")int size){return service.search(category,transmission,fuelType,seats,maxDailyRate,page,size);}
+ @GetMapping("/admin") @PreAuthorize("hasRole('ADMIN')") public java.util.List<VehicleDtos.VehicleResponse> allForAdmin(){return service.allForAdmin();}
  @GetMapping("/{id}")public VehicleDtos.VehicleResponse get(@PathVariable Long id){return service.get(id);}
  @PostMapping @PreAuthorize("hasRole('ADMIN')") @ResponseStatus(HttpStatus.CREATED)
  public VehicleDtos.VehicleResponse create(@Valid @RequestBody VehicleDtos.VehicleRequest r){return service.create(r);}
