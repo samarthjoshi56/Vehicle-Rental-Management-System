@@ -29,6 +29,7 @@ A full-stack vehicle rental application. The repository contains a Spring Boot R
 - Request validation and consistent API error responses.
 - Database schema migrations and sample development vehicles.
 - Transactional vehicle locking and overlap checks to prevent double booking.
+- Razorpay order creation, server-side payment-signature verification, payment status, and downloadable PDF invoices.
 - Swagger UI, Actuator health endpoint, Docker setup, and CI build jobs.
 
 ## Run the full application with Docker
@@ -101,16 +102,19 @@ Do not add a public admin-registration endpoint.
 | GET | /api/v1/bookings | ADMIN |
 | PATCH | /api/v1/bookings/{id}/cancel | Owner / ADMIN |
 | PATCH | /api/v1/bookings/{id}/complete | ADMIN |
+| POST | /api/v1/payments/bookings/{bookingId}/checkout | Booking owner |
+| POST | /api/v1/payments/verify | Booking owner |
+| GET | /api/v1/payments/bookings/{bookingId} | Booking owner |
+| GET | /api/v1/payments/bookings/{bookingId}/invoice | Booking owner |
 
 Booking dates use a half-open interval: the start date is included and the end date is excluded. A four-day booking from Monday to Friday costs four daily rates.
 
 ## Configuration and security
 
-Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, and `JWT_EXPIRATION_MS` through environment variables. Set `app.cors.allowed-origins` to the exact frontend origins used in deployment. Use a randomly generated Base64 JWT secret of at least 32 bytes. The example secret is for local development only.
+Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRATION_MS`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET` through environment variables. Use Razorpay test-mode credentials for development. Payment checkout remains unavailable until test or live credentials are configured. Set `app.cors.allowed-origins` to the exact frontend origins used in deployment. Use a randomly generated Base64 JWT secret of at least 32 bytes. The example secret is for local development only.
 
 ## Remaining production work
 
-- Payment provider integration and payment webhooks.
-- Invoice generation and downloadable receipts.
+- Razorpay webhook reconciliation and refund workflow.
 - Expanded integration and concurrency tests against MySQL.
 - Production deployment, monitoring, backups, and security review.
