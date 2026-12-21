@@ -1,7 +1,8 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { api, Booking, saveToken, Session, Vehicle } from "./api";
 
-const today = new Date().toISOString().slice(0,10);
+const now = new Date();
+const today = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 function App(){
   const [session,setSession]=useState<Session|null>(()=>{const raw=localStorage.getItem("roadready_session");return raw?JSON.parse(raw) as Session:null;});
   const [vehicles,setVehicles]=useState<Vehicle[]>([]);
