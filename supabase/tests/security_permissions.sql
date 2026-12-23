@@ -10,7 +10,7 @@ select extensions.ok(not has_column_privilege('authenticated','public.profiles',
 select extensions.ok(has_column_privilege('authenticated','public.profiles','full_name','update'),'customers can update profile name');
 select extensions.ok(not has_table_privilege('anon','public.payment_webhook_events','select'),'anonymous cannot read webhook events');
 select extensions.ok(not has_table_privilege('authenticated','public.payment_webhook_events','select'),'customers cannot read webhook events');
-select extensions.ok(not has_function_privilege('authenticated','public.complete_demo_payment(uuid)','execute'),'demo payment cannot be called by customers');
+select extensions.ok(to_regprocedure('public.complete_demo_payment(uuid)') is null,'demo payment RPC has been removed');
 select extensions.ok(not (select prosecdef from pg_proc where oid='public.cancel_booking(uuid)'::regprocedure),'cancellation function runs as invoker');
 select extensions.ok(not (select prosecdef from pg_proc where oid='public.admin_update_booking_status(uuid,text)'::regprocedure),'admin status function runs as invoker');
 select extensions.ok((select prosecdef from pg_proc where oid='public.create_booking(uuid,timestamptz,timestamptz,text,text,text)'::regprocedure),'booking creation uses guarded definer function for atomic locking and price calculation');
