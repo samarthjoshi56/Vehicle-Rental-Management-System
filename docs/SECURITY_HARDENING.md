@@ -34,7 +34,8 @@ The following database privilege checks passed:
 
 These items require an owner to change settings in Supabase or the payment provider:
 
-- Enable leaked-password protection.
+- Set a minimum password length of at least 12 characters and require mixed character classes in Authentication → Sign In / Providers → Email. The application also enforces an 8-character minimum.
+- Leaked-password protection is not available on the current Free plan. It requires Supabase Pro or above; upgrade only if this control is required.
 - Confirm email verification is required.
 - Set the Site URL and allowed redirect URLs to the production domain.
 - Set confirmation and recovery link expiry to 3600 seconds or less.
@@ -46,9 +47,10 @@ These items require an owner to change settings in Supabase or the payment provi
 
 ## Remaining engineering work
 
-- Add automated RLS tests using pgTAP and run them in CI.
+- A pgTAP permission/RLS suite is now in `supabase/tests/security_permissions.sql`; 20 checks passed against the live database. Wire this test into CI so future changes run it automatically.
 - Add auth abuse and booking rate limits.
 - Add payment refunds, disputes, and settlement reconciliation.
+- Configure and verify Razorpay Test Mode secrets before enabling checkout. The current production feature flag is deliberately false.
 - Add audit logs for admin actions.
 - Add pending booking expiry and safe payment-reconciliation logic.
 - Add observability alerts for webhook failures and repeated payment attempts.
