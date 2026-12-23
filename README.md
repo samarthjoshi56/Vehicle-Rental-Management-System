@@ -122,3 +122,8 @@ Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRATION_MS`, `
 - Razorpay webhook reconciliation and refund workflow.
 - Expanded integration and concurrency tests against MySQL.
 - Production deployment, monitoring, backups, and security review.
+
+
+## Current production deployment
+
+The current Vercel production frontend uses Supabase for authentication, PostgreSQL, row-level security, booking RPCs, and Edge Functions. It does **not** call the Spring Boot/MySQL API in this repository. The Spring Boot implementation is a separate backend and must not be assumed to be deployed or connected to the Vercel site. See [Security Hardening](docs/SECURITY_HARDENING.md) and [Razorpay Setup](docs/PAYMENTS_SETUP.md) for the live Supabase architecture and payment setup. Razorpay checkout remains disabled until merchant test credentials and the webhook secret are configured in Supabase Edge Function secrets.
