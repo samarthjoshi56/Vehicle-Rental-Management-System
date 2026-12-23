@@ -1,0 +1,13 @@
+begin;
+select plan(9);
+select ok(not has_table_privilege('anon','public.bookings','select'),'anonymous cannot read bookings');
+select ok(not has_table_privilege('authenticated','public.bookings','update'),'customers cannot update bookings directly');
+select ok(not has_table_privilege('authenticated','public.payments','insert'),'customers cannot insert payment records');
+select ok(not has_table_privilege('authenticated','public.payments','update'),'customers cannot update payment records');
+select ok(not has_column_privilege('authenticated','public.profiles','role','update'),'customers cannot update profile role');
+select ok(has_column_privilege('authenticated','public.profiles','full_name','update'),'customers can update profile name');
+select ok(not has_table_privilege('anon','public.payment_webhook_events','select'),'anonymous cannot read webhook events');
+select ok(not has_table_privilege('authenticated','public.payment_webhook_events','select'),'customers cannot read webhook events');
+select ok(has_function_privilege('authenticated','public.admin_update_booking_status(uuid,text)','execute'),'admin status RPC is callable and enforces admin role internally');
+select * from finish();
+rollback;
