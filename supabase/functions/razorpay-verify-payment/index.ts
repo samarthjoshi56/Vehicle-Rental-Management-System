@@ -62,5 +62,5 @@ Deno.serve(async (req:Request)=>{
     if(updateError) throw updateError;
     if(nextStatus==="captured") await admin.from("bookings").update({status:"confirmed",updated_at:new Date().toISOString()}).eq("id",bookingId).eq("status","pending_payment");
     return reply(200,{verified:true,status:nextStatus,booking_id:bookingId});
-  } catch(e) { return reply(500,{error:e instanceof Error?e.message:"Unexpected server error"}); }
+  } catch(e) { console.error("razorpay-verify-payment failed",e); return reply(500,{error:"Unable to verify payment. Contact support if money was debited."}); }
 });
