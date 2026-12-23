@@ -1,5 +1,5 @@
 begin;
-select extensions.plan(18);
+select extensions.plan(20);
 select extensions.ok(not has_table_privilege('anon','public.bookings','select'),'anonymous cannot read bookings');
 select extensions.ok(not has_table_privilege('authenticated','public.bookings','update'),'customers cannot update all booking columns');
 select extensions.ok(has_column_privilege('authenticated','public.bookings','status','update'),'booking status update is column-granted for RLS-controlled cancellation/admin actions');
@@ -18,5 +18,9 @@ select extensions.ok((select relrowsecurity from pg_class where oid='public.prof
 select extensions.ok((select relrowsecurity from pg_class where oid='public.vehicles'::regclass),'vehicles RLS enabled');
 select extensions.ok((select relrowsecurity from pg_class where oid='public.bookings'::regclass),'bookings RLS enabled');
 select extensions.ok((select relrowsecurity from pg_class where oid='public.payments'::regclass),'payments RLS enabled');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}',true);
+select extensions.is((select count(*) from public.bookings),0::bigint,'unrelated authenticated user cannot read another customer booking');
+select extensions.is((select count(*) from public.payments),0::bigint,'unrelated authenticated user cannot read another customer payment');
 select * from extensions.finish();
 rollback;
