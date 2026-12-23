@@ -49,7 +49,7 @@ These items require an owner to change settings in Supabase or the payment provi
 
 - The privileged booking function is not executable by customer JWTs. The Edge Function validates the user and passes the authenticated user ID to the server-only SQL function.
 - Administrator access to bookings, payments, and fleet management requires a trusted `app_metadata.role=admin` claim and MFA assurance level `aal2`. Admin accounts must enroll in Supabase TOTP MFA.
-- A pgTAP permission/RLS suite is now in `supabase/tests/security_permissions.sql`; 20 checks passed against the live database. Wire this test into CI so future changes run it automatically.
+- A pgTAP permission/RLS suite is now in `supabase/tests/security_permissions.sql`; 24 checks passed against the live database. Wire this test into CI so future changes run it automatically.
 - Add auth abuse and booking rate limits.
 - Add payment refunds, disputes, and settlement reconciliation.
 - Configure and verify Razorpay Test Mode secrets before enabling checkout. The current production feature flag is deliberately false.
