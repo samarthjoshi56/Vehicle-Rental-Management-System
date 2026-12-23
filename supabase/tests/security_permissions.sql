@@ -1,5 +1,5 @@
 begin;
-select extensions.plan(22);
+select extensions.plan(24);
 select extensions.ok(not has_table_privilege('anon','public.bookings','select'),'anonymous cannot read bookings');
 select extensions.ok(not has_table_privilege('authenticated','public.bookings','update'),'customers cannot update all booking columns');
 select extensions.ok(has_column_privilege('authenticated','public.bookings','status','update'),'booking status update is column-granted for RLS-controlled cancellation/admin actions');
@@ -22,5 +22,8 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}',true);
 select extensions.is((select count(*) from public.bookings),0::bigint,'unrelated authenticated user cannot read another customer booking');
 select extensions.is((select count(*) from public.payments),0::bigint,'unrelated authenticated user cannot read another customer payment');
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"role":"admin"},"aal":"aal1"}',true);
+select extensions.is((select count(*) from public.bookings),0::bigint,'admin without MFA cannot read all bookings');
+select extensions.is((select count(*) from public.payments),0::bigint,'admin without MFA cannot read all payments');
 select * from extensions.finish();
 rollback;
