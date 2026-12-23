@@ -34,7 +34,7 @@ The following database privilege checks passed:
 
 These items require an owner to change settings in Supabase or the payment provider:
 
-- Set a minimum password length of at least 12 characters and require mixed character classes in Authentication → Sign In / Providers → Email. The application also enforces an 8-character minimum.
+- Set a minimum password length of at least 12 characters and require mixed character classes in Authentication → Sign In / Providers → Email. The registration form enforces 12 characters. Set the Supabase server-side minimum to 12 as well so direct API requests cannot bypass the frontend.
 - Leaked-password protection is not available on the current Free plan. It requires Supabase Pro or above; upgrade only if this control is required.
 - Confirm email verification is required.
 - Set the Site URL and allowed redirect URLs to the production domain.
