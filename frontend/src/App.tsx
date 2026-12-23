@@ -8,6 +8,8 @@ const money=(n:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency
 const dateText=(s:string)=>new Date(s).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
 const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)};
 const catLabel=(s:string)=>s==="bike"?"Motorcycles":s==="scooter"?"Scooters":"Cars";
+const SITE_URL=(import.meta.env.VITE_SITE_URL||"https://vehicle-rental-management-system-samarth-3d1c.vercel.app").replace(/\/$/,"");
+const AUTH_REDIRECT_URL=SITE_URL+"/";
 
 export default function App(){
  const [user,setUser]=useState<User|null>(null),[profile,setProfile]=useState<{full_name:string|null;phone:string|null;role:string}|null>(null);
@@ -19,7 +21,24 @@ export default function App(){
  const [vf,setVf]=useState({name:"",brand:"",model:"",category:"car",description:"",daily_rate:"",security_deposit:"",fuel_type:"Petrol",transmission:"Manual",seats:"5",engine_cc:"",image_url:"",pickup_location:"Indiranagar, Bengaluru"});
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
 
- useEffect(()=>{supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user??null));return()=>subscription.unsubscribe()},[]);
+ useEffect(()=>{
+  const hash=new URLSearchParams(window.location.hash.slice(1));
+  const authError=hash.get("error_description")||hash.get("error");
+  if(authError) setError(decodeURIComponent(authError.replace(/\+/g," ")));
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+    setUser(session?.user??null);
+    if(event==="SIGNED_IN" && session?.user?.email_confirmed_at){
+      setNotice("Email confirmed. Your account is ready.");
+      if(window.location.hash) window.history.replaceState({},document.title,window.location.pathname+window.location.search);
+    }
+    if(event==="PASSWORD_RECOVERY") setNotice("Password recovery link verified.");
+  });
+  supabase.auth.getSession().then(({data,error})=>{
+    if(error) setError(error.message);
+    setUser(data.session?.user??null);
+  });
+  return()=>subscription.unsubscribe();
+},[]);
  async function loadFleet(){const {data,error}=await supabase.from("vehicles").select("*").eq("is_active",true).order("featured",{ascending:false}).order("daily_rate");if(error)throw error;setVehicles((data??[]) as Vehicle[])}
  async function loadProfile(u:User){const {data,error}=await supabase.from("profiles").select("full_name,phone,role").eq("id",u.id).maybeSingle();if(error)throw error;setProfile(data??{full_name:u.user_metadata.full_name??null,phone:null,role:"customer"})}
  async function loadBookings(u:User){const {data,error}=await supabase.from("bookings").select("*,vehicles(name,brand,model,image_url)").eq("user_id",u.id).order("created_at",{ascending:false});if(error)throw error;setBookings((data??[]) as Booking[])}
@@ -31,7 +50,7 @@ export default function App(){
  const days=endDate&&endDate>startDate?Math.max(1,Math.ceil((new Date(endDate+"T10:00:00").getTime()-new Date(startDate+"T10:00:00").getTime())/86400000)):0;
  const estimate=selected?days*Number(selected.daily_rate)+Number(selected.security_deposit):0;
 
- async function submitAuth(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{if(authMode==="register"){const {data,error}=await supabase.auth.signUp({email:auth.email,password:auth.password,options:{emailRedirectTo:window.location.origin,data:{full_name:auth.name,marketing_opt_in:auth.marketing}}});if(error)throw error;setAuthOpen(false);setNotice(data.session?"Account created. Welcome to RoadReady.":"Registration received. Check your inbox to verify your email before signing in.")}else{const {error}=await supabase.auth.signInWithPassword({email:auth.email,password:auth.password});if(error)throw error;setAuthOpen(false);setNotice("You are signed in.")}}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ async function submitAuth(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{if(authMode==="register"){const {data,error}=await supabase.auth.signUp({email:auth.email,password:auth.password,options:{emailRedirectTo:AUTH_REDIRECT_URL,data:{full_name:auth.name,marketing_opt_in:auth.marketing}}});if(error)throw error;setAuthOpen(false);setNotice(data.session?"Account created. Welcome to RoadReady.":"Registration received. Open the confirmation link to "+SITE_URL+" to activate your account.")}else{const {error}=await supabase.auth.signInWithPassword({email:auth.email,password:auth.password});if(error)throw error;setAuthOpen(false);setNotice("You are signed in.")}}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function logout(){await supabase.auth.signOut();setView("fleet");setNotice("You have signed out.")}
  async function reserve(e:FormEvent){e.preventDefault();if(!selected||!user){setAuthOpen(true);return}if(!days)return;setBusy(true);setError("");setNotice("");try{const pickup=new Date(startDate+"T10:00:00+05:30").toISOString(),ret=new Date(endDate+"T10:00:00+05:30").toISOString();const {data,error}=await supabase.rpc("create_booking",{p_vehicle_id:selected.id,p_pickup_at:pickup,p_return_at:ret,p_pickup_location:selected.pickup_location,p_return_location:selected.pickup_location,p_payment_method:paymentMethod});if(error)throw error;const b=data as Booking;if(paymentMethod==="upi_demo"){const {error:pe}=await supabase.rpc("complete_demo_payment",{p_booking_id:b.id});if(pe)throw pe;setNotice("Demo UPI payment successful. No money was collected. Booking "+b.booking_code+" is confirmed.")}else setNotice("Booking confirmed with Cash on Delivery. Pay at pickup. Reference "+b.booking_code+".");setSelected(null);setEndDate("");await loadBookings(user);setView("bookings")}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function cancelBooking(id:string){setBusy(true);setError("");try{const {error}=await supabase.rpc("cancel_booking",{p_booking_id:id});if(error)throw error;setNotice("Booking cancelled.");if(user)await loadBookings(user)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
