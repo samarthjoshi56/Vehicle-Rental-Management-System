@@ -1,0 +1,14 @@
+drop policy if exists "vehicles read active or admin" on public.vehicles;
+create policy "vehicles read active or admin" on public.vehicles for select to authenticated using (is_active=true or (((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2'));
+drop policy if exists "admin inserts vehicles" on public.vehicles;
+create policy "admin inserts vehicles" on public.vehicles for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2');
+drop policy if exists "admin updates vehicles" on public.vehicles;
+create policy "admin updates vehicles" on public.vehicles for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2') with check (((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2');
+drop policy if exists "admin deletes vehicles" on public.vehicles;
+create policy "admin deletes vehicles" on public.vehicles for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2');
+drop policy if exists "bookings read own or admin" on public.bookings;
+create policy "bookings read own or admin" on public.bookings for select to authenticated using ((select auth.uid())=user_id or (((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2'));
+drop policy if exists "payments read own or admin" on public.payments;
+create policy "payments read own or admin" on public.payments for select to authenticated using ((select auth.uid())=user_id or (((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2'));
+drop policy if exists "bookings owner cancellation or admin update" on public.bookings;
+create policy "bookings owner cancellation or admin update" on public.bookings for update to authenticated using ((((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2') or ((select auth.uid())=user_id and status in ('pending_payment','confirmed') and pickup_at>now())) with check ((((select auth.jwt())->'app_metadata'->>'role')='admin' and (select auth.jwt())->>'aal'='aal2') or ((select auth.uid())=user_id and status='cancelled' and pickup_at>now()));
