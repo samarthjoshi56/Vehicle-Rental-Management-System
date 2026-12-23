@@ -1,5 +1,5 @@
 begin;
-select extensions.plan(20);
+select extensions.plan(21);
 select extensions.ok(not has_table_privilege('anon','public.bookings','select'),'anonymous cannot read bookings');
 select extensions.ok(not has_table_privilege('authenticated','public.bookings','update'),'customers cannot update all booking columns');
 select extensions.ok(has_column_privilege('authenticated','public.bookings','status','update'),'booking status update is column-granted for RLS-controlled cancellation/admin actions');
@@ -13,7 +13,7 @@ select extensions.ok(not has_table_privilege('authenticated','public.payment_web
 select extensions.ok(to_regprocedure('public.complete_demo_payment(uuid)') is null,'demo payment RPC has been removed');
 select extensions.ok(not (select prosecdef from pg_proc where oid='public.cancel_booking(uuid)'::regprocedure),'cancellation function runs as invoker');
 select extensions.ok(not (select prosecdef from pg_proc where oid='public.admin_update_booking_status(uuid,text)'::regprocedure),'admin status function runs as invoker');
-select extensions.ok((select prosecdef from pg_proc where oid='public.create_booking(uuid,timestamptz,timestamptz,text,text,text)'::regprocedure),'booking creation uses guarded definer function for atomic locking and price calculation');
+select extensions.ok((select prosecdef from pg_proc where oid='public.create_booking(uuid,uuid,timestamptz,timestamptz,text,text,text)'::regprocedure),'booking creation uses guarded definer function for atomic locking and price calculation');
 select extensions.ok((select relrowsecurity from pg_class where oid='public.profiles'::regclass),'profiles RLS enabled');
 select extensions.ok((select relrowsecurity from pg_class where oid='public.vehicles'::regclass),'vehicles RLS enabled');
 select extensions.ok((select relrowsecurity from pg_class where oid='public.bookings'::regclass),'bookings RLS enabled');
