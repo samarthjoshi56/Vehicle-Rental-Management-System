@@ -80,6 +80,7 @@ Before changing Test Mode credentials to Live Mode:
 
 ## Payment implementation
 
+- `create-booking`: validates the customer session and calls the server-only atomic booking function.
 - `razorpay-create-order`: authenticated customer, booking ownership, server-side order creation.
 - `razorpay-verify-payment`: checkout signature verification and provider API status check.
 - `razorpay-webhook`: raw-body HMAC verification, duplicate-event protection, payment capture reconciliation.
