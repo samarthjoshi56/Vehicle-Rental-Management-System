@@ -82,6 +82,7 @@ Deno.serve(async (req:Request)=>{
     await admin.from("payment_webhook_events").update({processing_status:"processed",processed_at:new Date().toISOString()}).eq("provider","razorpay").eq("provider_event_id",eventId);
     return reply(200,{received:true,processed:true});
   } catch(e) {
-    return reply(500,{error:e instanceof Error?e.message:"Webhook processing failed"});
+    console.error("razorpay-webhook processing failed",e);
+    return reply(500,{error:"Webhook processing failed"});
   }
 });
