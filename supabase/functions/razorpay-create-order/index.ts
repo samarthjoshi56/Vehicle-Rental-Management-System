@@ -72,6 +72,7 @@ Deno.serve(async (req:Request)=>{
     return reply(200,{key_id:rp.id,order_id:order.id,amount,currency:"INR",booking_id:bookingId});
   } catch(e) {
     const message=e instanceof Error?e.message:"Unexpected server error";
-    return reply(message.includes("credentials")?503:500,{error:message});
+    console.error("razorpay-create-order failed",e);
+    return reply(message.includes("credentials")?503:500,{error:message.includes("credentials")?"Online payments are not configured yet":"Unable to start payment. Please retry."});
   }
 });
