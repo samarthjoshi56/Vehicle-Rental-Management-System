@@ -1,5 +1,5 @@
 begin;
-select extensions.plan(21);
+select extensions.plan(22);
 select extensions.ok(not has_table_privilege('anon','public.bookings','select'),'anonymous cannot read bookings');
 select extensions.ok(not has_table_privilege('authenticated','public.bookings','update'),'customers cannot update all booking columns');
 select extensions.ok(has_column_privilege('authenticated','public.bookings','status','update'),'booking status update is column-granted for RLS-controlled cancellation/admin actions');
